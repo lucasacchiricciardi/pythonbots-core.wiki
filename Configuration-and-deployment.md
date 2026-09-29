@@ -44,6 +44,13 @@ documenti:
 Neither publishes a port on the host: put a reverse proxy in front of them, on the network named in
 `compose.yml`, with `/api` going to the bot and everything else to the documents container.
 
+## Data and backups
+
+The bot keeps its data in `deploy/data/bot.db`, an SQLite database. It runs in WAL mode, so recent
+writes live in `bot.db-wal` next to it: **back up the whole `deploy/data/` folder**, never `bot.db`
+alone. For a consistent copy, stop the bot first, or copy with `sqlite3 bot.db ".backup copy.db"`.
+Keep `PB_CHIAVE_DATI` in the backup too, but apart from the data.
+
 ## Developer Portal
 
 | field | value |
