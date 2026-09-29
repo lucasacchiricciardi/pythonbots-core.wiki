@@ -83,6 +83,7 @@ named — see [[Strings and languages]].
 | `risposta.testo(chiave, **valori)` | a reply with the text of that string key |
 | `risposta.privata(chiave, **valori)` | a reply only the user sees — **use it for anything about a person's data** |
 | `risposta.pulsanti(chiave, opzioni, **valori)` | a reply with buttons; degraded to text where buttons are not available |
+| `risposta.file(chiave, nome, contenuto, **valori)` | a reply with a file attached (`contenuto` in bytes); private unless you pass `privata=False`. `messaggio.limite_allegati` says how large it may be, `0` when the platform does not say |
 
 Values fill the placeholders of the text: with `punti.totale: "You have {quanti} points."`,
 `risposta.privata("punti.totale", quanti=3)` says *You have 3 points.* A placeholder without a value

@@ -13,6 +13,7 @@ The delivered `README.md` walks through the first start in nine steps. This page
 | `PB_ISTANZA` | yes | this bot's name on the machine; names the containers |
 | `PORTA` | no | the port inside the container, default `8080` |
 | `LINGUA` | no | the strings file to use, default `it` |
+| `PB_URL_PUBBLICO` | no | the bot's public address, `https://host` only; the base of the one-time links for copies larger than a Discord attachment. Without it, those users are pointed to your contact |
 
 There are no defaults for the required variables: a missing one stops the bot at start-up and names
 it. The token is used only by `registra_comandi.py`, so the endpoint that faces the internet never

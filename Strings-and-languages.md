@@ -18,6 +18,10 @@ orari.risposta: "Siamo aperti dal lunedì al venerdì, dalle 9 alle 18."
   |---|---|
   | `core.comando-sconosciuto` | a command no handler answers |
   | `core.occupato` | another command is writing and this one could not wait longer |
+  | `core.copia-titolo` | title of the page behind the one-time download link |
+  | `core.copia-spiegazione` | that page's explanation, above the download button |
+  | `core.copia-pulsante` | the download button |
+  | `core.copia-non-valida` | the page shown for a used, expired or unknown link |
 - The `/about` reply does **not** go through strings: it reports facts (version, integrity,
   fingerprints) and cannot be reworded.
 
