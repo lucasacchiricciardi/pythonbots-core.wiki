@@ -80,12 +80,95 @@ named — see [[Strings and languages]].
 
 | method | effect |
 |---|---|
-| `risposta.testo(chiave)` | a reply with the text of that string key |
-| `risposta.privata(chiave)` | a reply only the user sees — **use it for anything about a person's data** |
-| `risposta.pulsanti(chiave, opzioni)` | a reply with buttons; degraded to text where buttons are not available |
+| `risposta.testo(chiave, **valori)` | a reply with the text of that string key |
+| `risposta.privata(chiave, **valori)` | a reply only the user sees — **use it for anything about a person's data** |
+| `risposta.pulsanti(chiave, opzioni, **valori)` | a reply with buttons; degraded to text where buttons are not available |
+
+Values fill the placeholders of the text: with `punti.totale: "You have {quanti} points."`,
+`risposta.privata("punti.totale", quanti=3)` says *You have 3 points.* A placeholder without a value
+is an error that names the key and the placeholder. Without values the text is used as it is, braces
+included.
 
 Handlers never see Discord objects, and never send anything themselves. This is what lets the same
 handler run on another platform when an adapter for it exists.
+
+## Storing data
+
+A handler that keeps data asks for it with a third parameter:
+
+```python
+def gestisci(messaggio, risposta, dati):
+```
+
+Handlers with two parameters do not change. Three things go together:
+
+1. **A migration** in `bot/migrations/`, numbered: `001_punti.sql`. It runs once, at start-up, after
+   the core's own. Use plain types (`INTEGER`, `TEXT`, `VARCHAR(n)`, `NUMERIC(p,s)`).
+2. **The table is named after the handler**: `punti`, or `punti_something`. A handler reaches only
+   its own tables; any other name raises `PermissionError`.
+3. **Every column is declared** in `dati_memorizzati`. A column that identifies a person is called
+   `persona` and has `da_api: True`. This is how `/i-miei-dati` and `/cancellami` find it.
+
+`bot/migrations/001_punti.sql`:
+
+```sql
+CREATE TABLE punti (persona TEXT NOT NULL, quanti INTEGER NOT NULL);
+```
+
+`bot/handlers/punti.py`:
+
+```python
+DICHIARAZIONE = {
+    "nome": "punti",
+    "piattaforme": ["discord"],
+    "trigger": ["/punto", "/totale"],
+    "permessi": [],
+    "input_esterni": [],
+    "dati_memorizzati": [
+        {"campo": "persona", "contiene": "Discord identifier", "conservato": "until deleted", "da_api": True},
+        {"campo": "quanti", "contiene": "points", "conservato": "until deleted", "da_api": False},
+    ],
+    "chiavi_stringhe": ["punti.totale"],
+    "prese": [],
+    "lavoro": False,
+}
+
+
+def gestisci(messaggio, risposta, dati):
+    if messaggio.comando == "/punto":
+        dati.scrivi("punti", persona=messaggio.mittente, quanti=1)
+    totale = sum(r["quanti"] for r in dati.righe("punti", persona=messaggio.mittente))
+    risposta.privata("punti.totale", quanti=totale)
+```
+
+| method | effect |
+|---|---|
+| `dati.scrivi(tabella, **valori)` | inserts a row |
+| `dati.righe(tabella, **filtri)` | the rows where every filter is equal, as dictionaries |
+| `dati.aggiorna(tabella, dove, **valori)` | updates the rows matching `dove` (a dictionary); returns how many |
+| `dati.cancella(tabella, **filtri)` | deletes the matching rows, at least one filter; returns how many |
+
+Fields declared `da_api: True` are pseudonymised when written **and** when used as a filter, so
+`righe("punti", persona=messaggio.mittente)` finds the rows while the database never holds the
+Discord identifier. Each write is committed at once.
+
+You do not write anything for the users' rights: `/i-miei-dati` shows every row with their
+`persona`, in every declared table, and `/cancellami` deletes them. Both act only on the person who
+sent the command.
+
+To try a handler that stores data without Discord, give the fake adapter a database with the
+migrations applied:
+
+```python
+from pythonbots_core.adapters.finto import FintoChiamato
+from pythonbots_core.deposito import Deposito, avvia
+
+avvia(albero, db)                       # albero: the project folder; db: a file path
+bot = FintoChiamato(deposito=Deposito(db))
+```
+
+Without `deposito`, the fake adapter uses an empty in-memory database. `PB_CHIAVE_DATI` must be set
+in the environment as soon as a handler writes a `da_api` field.
 
 ## Rules worth knowing
 
