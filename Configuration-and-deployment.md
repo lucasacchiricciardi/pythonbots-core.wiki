@@ -1,0 +1,60 @@
+# Configuration and deployment
+
+The delivered `README.md` walks through the first start in nine steps. This page is the reference.
+
+## Environment — `deploy/.env`
+
+| variable | required | meaning |
+|---|---|---|
+| `DISCORD_BOT_TOKEN` | to register commands | the bot token; the running bot does not need it |
+| `DISCORD_APPLICATION_ID` | to register commands | your application's id |
+| `DISCORD_PUBLIC_KEY` | yes | verifies that requests come from Discord |
+| `PB_CHIAVE_DATI` | yes | the key used to pseudonymise identifiers — **keep it in your backup, apart from the data** |
+| `PB_ISTANZA` | yes | this bot's name on the machine; names the containers |
+| `PORTA` | no | the port inside the container, default `8080` |
+| `LINGUA` | no | the strings file to use, default `it` |
+
+There are no defaults for the required variables: a missing one stops the bot at start-up and names
+it. The token is used only by `registra_comandi.py`, so the endpoint that faces the internet never
+holds it.
+
+## Order file — `ordine.yaml`
+
+Holds the data of your order, used to generate the public documents: order reference, licensee,
+bot name, contact for data requests, privacy notice URL, Developer Team id, application id, and the
+data controller (`titolare`). The delivered README contains a complete example.
+
+An optional section chooses which public documents the bot generates:
+
+```yaml
+documenti:
+  informativa: true   # false if you publish your privacy notice elsewhere
+  termini: true       # false if you publish your terms elsewhere
+```
+
+## Containers
+
+`deploy/compose.yml` starts two containers:
+
+- `pythonbots-<PB_ISTANZA>` — the bot. It answers Discord on `/api/interactions` and reports its
+  heartbeat on `/api/battito`.
+- `pythonbots-<PB_ISTANZA>-documenti` — the public pages: index, privacy notice, terms, support. The
+  pages are generated when the image is built, from your handlers and your order.
+
+Neither publishes a port on the host: put a reverse proxy in front of them, on the network named in
+`compose.yml`, with `/api` going to the bot and everything else to the documents container.
+
+## Developer Portal
+
+| field | value |
+|---|---|
+| Interactions Endpoint URL | `https://<your-host>/api/interactions` |
+| Privacy Policy URL | `https://<your-host>/informativa`, or your own |
+| Terms of Service URL | `https://<your-host>/termini`, or your own |
+
+No privileged gateway intents are needed.
+
+## Checking it works
+
+- `/about` in Discord, or the first log line: version, licence, `manifesto integro`, fingerprints.
+- `https://<your-host>/api/battito` shows the heartbeat: requests received, succeeded, failed.
