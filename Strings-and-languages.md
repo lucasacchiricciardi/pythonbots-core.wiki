@@ -11,8 +11,13 @@ orari.risposta: "Siamo aperti dal lunedì al venerdì, dalle 9 alle 18."
 - A handler lists every key it uses in `chiavi_stringhe`. At start-up the bot checks that each
   declared key has a text, and **refuses to start** if one is missing, naming it — so a missing
   translation is found by you, not by a user.
-- The core has a few sentences of its own (for example the reply to an unknown command). You can
-  override them by writing the same key in your file: your texts win.
+- The core has a few sentences of its own. You can override them by writing the same key in your
+  file: your texts win.
+
+  | key | when it is said |
+  |---|---|
+  | `core.comando-sconosciuto` | a command no handler answers |
+  | `core.occupato` | another command is writing and this one could not wait longer |
 - The `/about` reply does **not** go through strings: it reports facts (version, integrity,
   fingerprints) and cannot be reworded.
 

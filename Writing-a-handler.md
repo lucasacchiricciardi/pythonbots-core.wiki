@@ -170,6 +170,19 @@ bot = FintoChiamato(deposito=Deposito(db))
 Without `deposito`, the fake adapter uses an empty in-memory database. `PB_CHIAVE_DATI` must be set
 in the environment as soon as a handler writes a `da_api` field.
 
+### When two commands write at once
+
+The database accepts one writer at a time. If another command is writing, a write waits up to
+**2 seconds**; after that the handler stops, and the user gets a private reply asking to try again
+(`core.occupato`, see [[Strings and languages]]). This keeps the answer inside Discord's three
+seconds.
+
+Each write is committed as soon as it is made, so **writes done before that point stay**. A handler
+that writes two related rows can be stopped between the first and the second. Prefer one write per
+command; if you need two, put last the one that can be missing without harm.
+
+Reads do not wait for writers.
+
 ## Rules worth knowing
 
 - **Reply within three seconds.** Discord gives up after three seconds and shows the user an error.
