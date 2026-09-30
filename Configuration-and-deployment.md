@@ -6,7 +6,7 @@ The delivered `README.md` walks through the first start in nine steps. This page
 
 | variable | required | meaning |
 |---|---|---|
-| `DISCORD_BOT_TOKEN` | to register commands | the bot token; the running bot does not need it |
+| `DISCORD_BOT_TOKEN` | to register commands and for scheduled jobs | the bot token; only the `lavori` container receives it |
 | `DISCORD_APPLICATION_ID` | to register commands | your application's id |
 | `DISCORD_PUBLIC_KEY` | yes | verifies that requests come from Discord |
 | `PB_CHIAVE_DATI` | yes | the key used to pseudonymise identifiers — **keep it in your backup, apart from the data** |
@@ -16,8 +16,9 @@ The delivered `README.md` walks through the first start in nine steps. This page
 | `PB_URL_PUBBLICO` | no | the bot's public address, `https://host` only; the base of the one-time links for copies larger than a Discord attachment. Without it, those users are pointed to your contact |
 
 There are no defaults for the required variables: a missing one stops the bot at start-up and names
-it. The token is used only by `registra_comandi.py`, so the endpoint that faces the internet never
-holds it.
+it. The token is used by `registra_comandi.py` and by the scheduled jobs, both in the `lavori`
+container. The endpoint that faces the internet does not receive it: `compose.yml` empties it for the
+`bot` service, and the endpoint refuses to start if it finds it.
 
 ## Order file — `ordine.yaml`
 

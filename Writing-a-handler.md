@@ -35,7 +35,7 @@ Then register the commands with Discord (step 7 of the delivered README):
 
 ```sh
 cd deploy && docker compose up -d --build
-cd deploy && docker compose exec bot python3 deploy/registra_comandi.py
+cd deploy && docker compose exec lavori python3 deploy/registra_comandi.py
 ```
 
 ## The declaration
