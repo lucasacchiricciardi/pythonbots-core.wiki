@@ -3,6 +3,12 @@
 A corrective update of the core is a **new release of the package**. It reaches your bot as a new
 wheel, together with any database migrations it needs.
 
+**Read the release's upgrade note first.** Each version in the
+[`CHANGELOG`](https://github.com/lucasacchiricciardi/pythonbots-core/blob/main/CHANGELOG.md) starts
+with a line saying what to replace **besides the wheel** — some releases change files in `deploy/`
+or the rights handler in `bot/`, and those do not arrive with the wheel. We send the files with the
+update. When you skip versions, apply the notes of every version in between.
+
 1. Remove the old wheel from `wheels/` and put the new one there. **Keep exactly one wheel**: the
    Dockerfile installs what it finds, and two versions would fail the build.
 2. Update the pin in `pyproject.toml`: `pythonbots-core==X.Y.Z`.
@@ -10,6 +16,7 @@ wheel, together with any database migrations it needs.
 4. Check `/about`: it must show the new version, `manifesto integro`, and the sha256 of the new
    wheel — the same one listed on [PyPI](https://pypi.org/project/pythonbots-core/#files).
 
-Your `bot/` folder is not touched by an update: your handlers, texts and templates stay as they
-are. The changes of each release are in the
+Your own handlers, texts and templates in `bot/` are not touched by an update. The exceptions are
+the ones the upgrade note names — so far the rights handler `bot/handlers/diritti.py` and its
+`diritti.*` texts, which implement the users' rights and change with the core. The changes of each release are in the
 [`CHANGELOG`](https://github.com/lucasacchiricciardi/pythonbots-core/blob/main/CHANGELOG.md).
