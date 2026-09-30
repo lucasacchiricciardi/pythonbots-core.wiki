@@ -40,7 +40,8 @@ cd deploy && docker compose exec bot python3 deploy/registra_comandi.py
 
 ## The declaration
 
-`DICHIARAZIONE` is a dictionary with exactly these nine keys — no more, no fewer.
+`DICHIARAZIONE` is a dictionary with these nine keys — no more, no fewer — plus `opzioni` when a
+command takes options (see [Command options](#command-options)).
 
 | key | type | meaning |
 |---|---|---|
@@ -57,6 +58,33 @@ cd deploy && docker compose exec bot python3 deploy/registra_comandi.py
 Each entry of `dati_memorizzati` has four keys: `campo` (the field), `contiene` (what it holds, in
 plain words), `conservato` (for how long) and `da_api` (`True` if the value comes from Discord —
 such values are pseudonymised before they are stored). These entries become the privacy notice.
+
+### Command options
+
+A command can take options, which Discord shows as fields to fill in (`/nota testo:… urgente:…`).
+Declare them per command in `opzioni`, and read them with `messaggio.opzione(nome)`:
+
+```python
+    "chiavi_stringhe": ["nota.fatto", "nota.opzione-testo", "nota.opzione-urgente"],
+    "opzioni": {"/nota": [
+        {"nome": "testo", "tipo": "testo", "obbligatoria": True, "descrizione": "nota.opzione-testo"},
+        {"nome": "urgente", "tipo": "booleano", "obbligatoria": False, "descrizione": "nota.opzione-urgente"},
+    ]},
+```
+
+```python
+def gestisci(messaggio, risposta):
+    testo = messaggio.opzione("testo")
+    urgente = messaggio.opzione("urgente", False)     # the second value is used when the user left it out
+```
+
+- `tipo` is one of `testo`, `intero`, `booleano`, `utente`. An `utente` option gives the user's
+  identifier: if you store it, declare that field with `da_api: True`.
+- `nome`: lowercase letters, digits, `_` and `-`, up to 32 characters. At most 25 options per command,
+  and the required ones come first — Discord's rules, checked before registering.
+- `descrizione` is a **string key**, listed in `chiavi_stringhe`: Discord shows it next to the field,
+  so it is a sentence like any other. At most 100 characters.
+- After changing options, register the commands again.
 
 The declarations are checked twice. At delivery, a handler with a missing or unknown key is refused
 before the bot is packaged. At start-up, a declared string key without a text stops the bot and is
@@ -75,6 +103,7 @@ named — see [[Strings and languages]].
 | `mittente` | an identifier of the user |
 | `conversazione` | an identifier of the channel |
 | `allegati` | attachments, when there are any |
+| `opzioni` | the command's options; read one with `messaggio.opzione(nome, predefinito)` |
 
 `risposta` — what you want to say. You record intentions; the core turns them into Discord replies.
 
@@ -183,6 +212,42 @@ that writes two related rows can be stopped between the first and the second. Pr
 command; if you need two, put last the one that can be missing without harm.
 
 Reads do not wait for writers.
+
+## Scheduled jobs
+
+A handler can also work on a schedule, with nobody typing a command: a weekly summary, a reminder, a
+periodic clean-up. Declare the schedule and write a `lavora` function next to `gestisci`:
+
+```python
+    "lavoro": True,
+    "programma": [
+        {"nome": "riepilogo", "alle": "09:00", "giorni": ["lun"], "canale": "annunci"},
+        {"nome": "pulizia", "ogni_minuti": 60},
+    ],
+```
+
+```python
+def lavora(nome, risposta, dati):
+    if nome == "riepilogo":
+        risposta.testo("avvisi.riepilogo")
+    elif nome == "pulizia":
+        dati.cancella("avvisi", scaduto=1)
+```
+
+- Each job has a `nome` and **exactly one** of `ogni_minuti` (every N minutes, 1 to 10080) or `alle`
+  (at `HH:MM`, every day, or only on `giorni` among `lun mar mer gio ven sab dom`).
+- `alle` uses the time zone set in `bot/config.yaml` (see [[Configuration and deployment]]). Without
+  it the jobs process does not start: falling back to UTC would move a reminder by an hour or two.
+- A job may **only write text to a channel**, with `risposta.testo`. It names the channel (`canale`);
+  the channel id is in `bot/config.yaml`. Private replies, buttons and files are refused: nobody sent
+  a command, so there is nobody to reply to.
+- Mentions in a job's text do not notify anyone: `@everyone` is sent as plain text.
+- A job whose time has passed while the bot was down runs **once** when it comes back, on the same
+  day; occurrences of earlier days are skipped.
+- A job that raises does not stop the others; it is tried again after 5 minutes.
+- To post in a channel, the bot must be **in the server**, with permission to send messages in that
+  channel. Declare it in `permessi`, for example `["inviare messaggi"]`.
+- `lavoro: True` is required when there is a `programma`.
 
 ## Rules worth knowing
 

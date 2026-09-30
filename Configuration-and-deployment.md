@@ -35,15 +35,33 @@ documenti:
 
 ## Containers
 
-`deploy/compose.yml` starts two containers:
+`deploy/compose.yml` starts three containers:
 
 - `pythonbots-<PB_ISTANZA>` — the bot. It answers Discord on `/api/interactions` and reports its
   heartbeat on `/api/battito`.
 - `pythonbots-<PB_ISTANZA>-documenti` — the public pages: index, privacy notice, terms, support. The
   pages are generated when the image is built, from your handlers and your order.
+- `pythonbots-<PB_ISTANZA>-lavori` — the scheduled jobs. It uses the bot's image and data, calls
+  Discord with the bot token, and receives nothing. Without jobs it stays idle. The last successful
+  run of each job appears in `/api/battito`, under `lavori`.
 
-Neither publishes a port on the host: put a reverse proxy in front of them, on the network named in
+None publishes a port on the host: put a reverse proxy in front of them, on the network named in
 `compose.yml`, with `/api` going to the bot and everything else to the documents container.
+
+## Scheduled jobs — `bot/config.yaml`
+
+Only when a handler declares a `programma`:
+
+```yaml
+lavori:
+  fuso_orario: Europe/Rome
+  canali:
+    annunci: "123456789012345678"
+```
+
+The channel name is the one the handler declares; the id is yours (in Discord, right-click the
+channel → *Copy Channel ID*, with developer mode on). Keep the quotes: it is text, not a number. A
+missing id or time zone stops the jobs container at start-up and names what is missing.
 
 ## Data and backups
 
