@@ -8,11 +8,11 @@ your-bot/
   pyproject.toml           your project; pins the core version: pythonbots-core==X.Y.Z
   LICENSE-ADDENDUM         your order: licensee, core version, fingerprints, update dates
   bot/                     YOURS
-    handlers/              one file per feature — see "Writing a handler"
-    strings/               every sentence the bot says, per language
+    handlers/              one file per feature — see "Writing a handler"; empty at delivery
+    strings/               your sentences, per language; the core brings its own
     documenti/termini.md   the terms of service template — a draft for your lawyer
     config.yaml
-  deploy/                  YOURS: Docker Compose, Dockerfiles, the endpoint
+  deploy/                  YOURS: Docker Compose, Dockerfiles, and three short launchers
     .env.example           the environment variables, with explanations
     compose.yml
   README.md                how to start the bot, step by step
@@ -27,6 +27,10 @@ your-bot/
 Everything except `wheels/` is yours. The core is installed inside the container from the wheel in
 `wheels/`, and `pyproject.toml` pins its version. You do not edit the core; you extend the bot
 around it.
+
+What the core does comes with the wheel, and so it is updated by replacing the wheel: the
+endpoint, the scheduled jobs, the command registration (the files in `deploy/` only start them),
+and the commands `/about`, `/i-miei-dati` and `/cancellami`. Your `bot/` holds only what you wrote.
 
 ## Files you create
 

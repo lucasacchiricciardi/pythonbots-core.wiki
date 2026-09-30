@@ -16,7 +16,7 @@ update. When you skip versions, apply the notes of every version in between.
 4. Check `/about`: it must show the new version, `manifesto integro`, and the sha256 of the new
    wheel — the same one listed on [PyPI](https://pypi.org/project/pythonbots-core/#files).
 
-Your own handlers, texts and templates in `bot/` are not touched by an update. The exceptions are
-the ones the upgrade note names — so far the rights handler `bot/handlers/diritti.py` and its
-`diritti.*` texts, which implement the users' rights and change with the core. The changes of each release are in the
+Your own handlers, texts and templates in `bot/` are not touched by an update. Since 0.1.8 the
+rights commands (`/i-miei-dati`, `/cancellami`) and the three launchers in `deploy/` come with the
+wheel too: the notes matter for earlier versions and for changes to `deploy/compose.yml`. The changes of each release are in the
 [`CHANGELOG`](https://github.com/lucasacchiricciardi/pythonbots-core/blob/main/CHANGELOG.md).
