@@ -15,6 +15,10 @@ update. When you skip versions, apply the notes of every version in between.
 3. Rebuild: `cd deploy && docker compose up -d --build`.
 4. Check `/about`: it must show the new version, `manifesto integro`, and the sha256 of the new
    wheel — the same one listed on [PyPI](https://pypi.org/project/pythonbots-core/#files).
+5. Check that `https://<your-host>/api/battito` answers 200. Rebuilding recreates the containers, and
+   they may get new addresses: a reverse proxy that resolves container names only when it starts
+   keeps sending `/api/interactions` to the old one, and Discord can no longer reach the bot while
+   the pages still answer. If that happens, reload the proxy.
 
 Your own handlers, texts and templates in `bot/` are not touched by an update. Since 0.1.8 the
 rights commands (`/i-miei-dati`, `/cancellami`) and the three launchers in `deploy/` come with the
