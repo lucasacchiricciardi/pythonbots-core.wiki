@@ -29,5 +29,5 @@ Version **0.1.x**, published on [PyPI](https://pypi.org/project/pythonbots-core/
 each release is on [GitHub](https://github.com/lucasacchiricciardi/pythonbots-core); development
 happens elsewhere and each release is exported here.
 
-**Source-available, not open source.** Running the core requires a licence issued with an order —
-see [`LICENSE`](https://github.com/lucasacchiricciardi/pythonbots-core/blob/main/LICENSE).
+**Source-available, not open source.** Anyone may read the core and run it for a short evaluation;
+any other use requires a licence issued with an order — see [`LICENSE`](https://github.com/lucasacchiricciardi/pythonbots-core/blob/main/LICENSE).

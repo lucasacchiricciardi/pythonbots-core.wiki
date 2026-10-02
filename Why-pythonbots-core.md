@@ -24,8 +24,9 @@ the core.** Texts, commands and the terms of service template live in your part 
 Each release is published on PyPI and GitHub so that it is a **dated, public fact**: anyone can see
 which version of the core a bot runs, and check that the installed files are the published ones.
 
-The licence is a **use licence**: you may run the core as part of your bot and read its source, but
-not modify or redistribute it. This is what keeps corrective updates cheap — a fix is made once, in
+The licence is a **use licence** in two layers. Anyone may read and study the source and run it for a
+short evaluation. With an order, you may run the core as part of your bot, for the applications
+listed in your `LICENSE-ADDENDUM`, but not modify or redistribute it. This is what keeps corrective updates cheap — a fix is made once, in
 the core, and reaches every bot as a new release. The full terms are in
 [`LICENSE`](https://github.com/lucasacchiricciardi/pythonbots-core/blob/main/LICENSE) and in the
 `LICENSE-ADDENDUM` of your order.
